@@ -80,6 +80,15 @@ bool AfeWakeWord::Initialize(AudioCodec* codec, srmodel_list_t* models_list) {
     afe_iface_ = esp_afe_handle_from_config(afe_config);
     afe_data_ = afe_iface_->create_from_config(afe_config);
 
+    // The "Jarvis" TTS wake word model is conservative out of the box (its internal
+    // thresholds are ~0.63), so it often misses a wake word spoken at normal
+    // distance or with a non-native accent. Lower the detection threshold a bit to
+    // make it react more reliably; raise it back towards 0.63 if the device starts
+    // waking up from TV/noise.
+    if (afe_data_ != nullptr && afe_iface_->set_wakenet_threshold != nullptr) {
+        afe_iface_->set_wakenet_threshold(afe_data_, 0, 0.52f);
+    }
+
     xTaskCreate([](void* arg) {
         auto this_ = (AfeWakeWord*)arg;
         this_->AudioDetectionTask();

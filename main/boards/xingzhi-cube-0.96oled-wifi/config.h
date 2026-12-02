@@ -1,4 +1,4 @@
-#ifndef _BOARD_CONFIG_H_
+﻿#ifndef _BOARD_CONFIG_H_
 #define _BOARD_CONFIG_H_
 
 #include <driver/gpio.h>
@@ -30,6 +30,7 @@
 // A soft-knee limiter keeps loud speech from hard clipping, but the value is still
 // a trade-off between sensitivity and noise floor: raise it if the assistant hears
 // you poorly, lower it if the room noise makes the assistant trigger by itself.
-#define MIC_INPUT_GAIN 3.0f
+#define MIC_INPUT_GAIN 2.0f
 
 #endif // _BOARD_CONFIG_H_
+
