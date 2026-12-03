@@ -1,4 +1,4 @@
-#include "application.h"
+﻿#include "application.h"
 #include "assets.h"
 #include "assets/lang_config.h"
 #include "audio_codec.h"
@@ -6,6 +6,7 @@
 #include "display.h"
 #include "mcp_server.h"
 #include "mqtt_protocol.h"
+#include "radio_player.h"
 #include "settings.h"
 #include "system_info.h"
 #include "text_glyph_payload.h"
@@ -261,6 +262,23 @@ void Application::Run() {
             clock_ticks_++;
             auto display = Board::GetInstance().GetDisplay();
             display->UpdateStatusBar();
+
+            // Auto-listen mode: stop listening after a short silence instead of
+            // keeping the microphone open for minutes.
+            if (GetDeviceState() == kDeviceStateListening &&
+                listening_mode_ != kListeningModeRealtime) {
+                if (audio_service_.IsVoiceDetected()) {
+                    listening_silence_ticks_ = 0;
+                } else if (++listening_silence_ticks_ >= kListeningSilenceTimeoutSec) {
+                    listening_silence_ticks_ = 0;
+                    ESP_LOGI(TAG, "Listening silence timeout, closing the audio channel");
+                    if (protocol_) {
+                        protocol_->CloseAudioChannel();
+                    }
+                }
+            } else {
+                listening_silence_ticks_ = 0;
+            }
 
             // Print debug info every 10 seconds
             if (clock_ticks_ % 10 == 0) {
@@ -704,6 +722,8 @@ void Application::StartListening() { xEventGroupSetBits(event_group_, MAIN_EVENT
 void Application::StopListening() { xEventGroupSetBits(event_group_, MAIN_EVENT_STOP_LISTENING); }
 
 void Application::HandleToggleChatEvent() {
+    // A button press starts a conversation: stop any local radio playback first.
+    RadioPlayer::GetInstance().Stop(true);
     auto state = GetDeviceState();
 
     if (state == kDeviceStateActivating) {
@@ -812,6 +832,9 @@ void Application::HandleWakeWordDetectedEvent() {
     if (!protocol_) {
         return;
     }
+    // The radio may be playing while the device idles: stop it before the
+    // assistant starts listening, otherwise the microphone picks up the music.
+    RadioPlayer::GetInstance().Stop(true);
 
     auto state = GetDeviceState();
     auto wake_word = audio_service_.GetLastWakeWord();
@@ -1189,3 +1212,7 @@ void Application::ResetProtocol() {
         protocol_.reset();
     });
 }
+
+
+
+

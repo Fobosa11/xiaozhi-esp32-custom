@@ -28,7 +28,15 @@
 // 1.0 = no gain, 2.0 = +6 dB, 3.0 = +9.5 dB. A soft-knee limiter keeps loud speech
 // from hard clipping, but the value is still a trade-off between sensitivity and
 // the noise floor.
-#define MIC_INPUT_GAIN 2.0f
+#define MIC_INPUT_GAIN 2.5f
+
+// Internet radio streams served by the HA host as OGG/Opus (ffmpeg transcoder).
+// The xiaozhi server calls the self.audio.play_radio MCP tool, which maps the
+// station name to one of these URLs.
+#define RADIO_URL_NASHE  "http://192.168.0.52:8088/nashe.ogg"
+#define RADIO_URL_RUSROCK "http://192.168.0.52:8089/rock.ogg"
 
 #endif // _BOARD_CONFIG_H_
+
+
 

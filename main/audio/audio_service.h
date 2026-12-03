@@ -38,7 +38,7 @@
 
 #define OPUS_FRAME_DURATION_MS 60
 #define MAX_ENCODE_TASKS_IN_QUEUE 2
-#define MAX_PLAYBACK_TASKS_IN_QUEUE 6  // ~360 ms jitter buffer for the speaker
+#define MAX_PLAYBACK_TASKS_IN_QUEUE 3  // ~180 ms jitter buffer (lower latency)
 #define MAX_DECODE_PACKETS_IN_QUEUE (2400 / OPUS_FRAME_DURATION_MS)
 #define MAX_SEND_PACKETS_IN_QUEUE (2400 / OPUS_FRAME_DURATION_MS)
 #define AUDIO_TESTING_MAX_DURATION_MS 10000
@@ -207,4 +207,5 @@ private:
 };
 
 #endif
+
 

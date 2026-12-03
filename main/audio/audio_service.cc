@@ -1,4 +1,4 @@
-#include "audio_service.h"
+﻿#include "audio_service.h"
 #include <esp_log.h>
 #include <cstring>
 
@@ -223,7 +223,7 @@ bool AudioService::ReadAudioData(std::vector<int16_t>& data, int sample_rate, in
     debug_statistics_.input_count++;
 
 #if CONFIG_USE_AUDIO_DEBUGGER
-    // 音频调试：发送原始音频数据
+    // йџійў‘и°ѓиЇ•пјљеЏ‘йЂЃеЋџе§‹йџійў‘ж•°жЌ®
     if (audio_debugger_ == nullptr) {
         audio_debugger_ = std::make_unique<AudioDebugger>();
     }
@@ -780,9 +780,13 @@ void AudioService::CheckAndUpdateAudioPowerState() {
     auto input_elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_input_time_).count();
     auto output_elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_output_time_).count();
     if (input_elapsed > AUDIO_POWER_TIMEOUT_MS && codec_->input_enabled()) {
-        // ADC continuous start/stop must run in the same task. Wake the audio
-        // input task instead of closing the codec from the esp_timer task.
-        xEventGroupSetBits(event_group_, AS_EVENT_AUDIO_INPUT_STOP_REQUEST);
+        // Keep the microphone running while the wake word engine is active,
+        // otherwise the device becomes deaf after a long idle period.
+        if ((xEventGroupGetBits(event_group_) & AS_EVENT_WAKE_WORD_RUNNING) == 0) {
+            // ADC continuous start/stop must run in the same task. Wake the audio
+            // input task instead of closing the codec from the esp_timer task.
+            xEventGroupSetBits(event_group_, AS_EVENT_AUDIO_INPUT_STOP_REQUEST);
+        }
     }
     if (output_elapsed > AUDIO_POWER_TIMEOUT_MS && codec_->output_enabled()) {
         // Keep TX clock when duplex RX is active; otherwise RX may stall on some boards.
@@ -822,3 +826,4 @@ bool AudioService::InitializeAudioEngine() {
     audio_engine_->EnableDeviceAec(device_aec_enabled_);
     return true;
 }
+

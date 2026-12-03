@@ -1,4 +1,4 @@
-#include "afe_audio_engine.h"
+﻿#include "afe_audio_engine.h"
 
 #include <cassert>
 #include <cstring>
@@ -146,7 +146,9 @@ bool AfeAudioEngine::Initialize(AudioCodec* codec, int frame_duration_ms, srmode
     afe_config->wakenet_model_name = wake_detector_ == WakeDetector::kWakeNet
         ? wakenet_model_name
         : nullptr;
-    afe_config->agc_init = false;
+    // AGC normalises the microphone level for WakeNet, so the wake word is heard at
+    // different distances and speaking volumes without manual gain tuning.
+    afe_config->agc_init = true;
     afe_config->memory_alloc_mode = AFE_MEMORY_ALLOC_MORE_PSRAM;
 
     afe_iface_ = esp_afe_handle_from_config(afe_config);
@@ -579,6 +581,10 @@ bool AfeAudioEngine::GetWakeWordOpus(std::vector<uint8_t>& opus) {
     wake_word_opus_.pop_front();
     return !opus.empty();
 }
+
+
+
+
 
 
 

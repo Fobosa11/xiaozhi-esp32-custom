@@ -8,6 +8,8 @@
 #include "led/single_led.h"
 #include "assets/lang_config.h"
 #include "power_save_timer.h"
+#include "mcp_server.h"
+#include "radio_player.h"
 
 #include <driver/rtc_io.h>
 #include <esp_sleep.h>
@@ -115,6 +117,36 @@ private:
         display_ = new OledDisplay(panel_io_, panel_, DISPLAY_WIDTH, DISPLAY_HEIGHT, DISPLAY_MIRROR_X, DISPLAY_MIRROR_Y);
     }
 
+    // MCP tools available to the xiaozhi assistant: internet radio playback.
+    void InitializeTools() {
+        auto& mcp_server = McpServer::GetInstance();
+        mcp_server.AddTool("self.audio.play_radio",
+            "Play an internet radio station on the device speaker. "
+            "Available stations: \"Наше Радио\" (Russian rock/pop) and \"Русский Рок\" (Russian rock). "
+            "Call this when the user asks to turn on the radio or one of these stations.",
+            PropertyList({Property("station", kPropertyTypeString)}),
+            [](const PropertyList& properties) -> ReturnValue {
+                auto station = properties["station"].value<std::string>();
+                std::string url;
+                if (station.find("Наше") != std::string::npos || station.find("Наш") != std::string::npos) {
+                    url = RADIO_URL_NASHE;
+                } else if (station.find("Рок") != std::string::npos || station.find("рок") != std::string::npos) {
+                    url = RADIO_URL_RUSROCK;
+                }
+                if (url.empty()) {
+                    return false;
+                }
+                return RadioPlayer::GetInstance().Play(url);
+            });
+        mcp_server.AddTool("self.audio.stop_radio",
+            "Stop the internet radio playback.",
+            PropertyList(),
+            [](const PropertyList&) -> ReturnValue {
+                RadioPlayer::GetInstance().Stop(false);
+                return true;
+            });
+    }
+
     void InitializeButtons() {
         boot_button_.OnClick([this]() {
             power_save_timer_->WakeUp();
@@ -170,6 +202,7 @@ public:
         InitializeDisplayI2c();
         InitializeSsd1306Display();
         InitializeButtons();
+        InitializeTools();
     }
 
     virtual Led* GetLed() override {
@@ -214,6 +247,7 @@ public:
 };
 
 DECLARE_BOARD(XINGZHI_CUBE_0_96OLED_WIFI);
+
 
 
 
