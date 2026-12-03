@@ -1,173 +1,194 @@
-# An MCP-based Chatbot
+﻿# Xiaozhi Cube 0.96 OLED — Jarvis edition (v2.4.2 + custom)
 
-(English | [中文](README_zh.md) | [日本語](README_ja.md))
+> Кастомная прошивка для платы **xingzhi-cube-0.96oled-wifi** (ESP32-S3): глаза с анимациями вместо смайлика, wake word «Jarvis», усиленный микрофон, интернет-радио, интеграция с Home Assistant.
+>
+> Подробности ниже. Оригинальный README апстрима — [README_UPSTREAM.md](README_UPSTREAM.md).
 
-## Introduction
+---
 
-👉 [Human: Give AI a camera vs AI: Instantly finds out the owner hasn't washed hair for three days【bilibili】](https://www.bilibili.com/video/BV1bpjgzKEhd/)
+# Xiaozhi Cube 0.96 OLED вЂ” РїСЂРѕС€РёРІРєР° 2.4.2 (РѕС„РёС†РёР°Р»СЊРЅС‹Р№ СЂРµРїРѕР·РёС‚РѕСЂРёР№) + РґРѕСЂР°Р±РѕС‚РєРё
 
-👉 [Handcraft your AI girlfriend, beginner's guide【bilibili】](https://www.bilibili.com/video/BV1XnmFYLEJN/)
+РџР»Р°С‚Р°: **nologo / xingzhi-cube-0.96oled-wifi** (ESP32-S3, 8 РњР‘ PSRAM, SSD1306 128Г—64 РїРѕ I2C,
+С†РёС„СЂРѕРІРѕР№ I2S-РјРёРєСЂРѕС„РѕРЅ, MAX98357, РєРЅРѕРїРєРё BOOT/РіСЂРѕРјРєРѕСЃС‚СЊ, Р±РµР· РєРѕРЅС‚СЂРѕР»СЏ РђРљР‘).
 
-As a voice interaction entry, the XiaoZhi AI chatbot leverages the AI capabilities of large models like Qwen / DeepSeek, and achieves multi-terminal control via the MCP protocol.
+- РСЃС‚РѕС‡РЅРёРє: **github.com/78/xiaozhi-esp32**, С‚РµРі **v2.4.2** (СЃР°РјС‹Р№ РЅРѕРІС‹Р№ С‚РµРі, РєРѕС‚РѕСЂС‹Р№ СЃРѕР±РёСЂР°РµС‚СЃСЏ
+  РЅР° ESP-IDF 5.5.2; v2.5.x Рё v2.6.0 С‚СЂРµР±СѓСЋС‚ ESP-IDF в‰Ґ 6.0.1).
+- РџСЂРѕРµРєС‚: `C:\esp\xiaozhi-esp32`, git-РєРѕРјРјРёС‚ `ba6c97e` (РёСЃС‚РѕСЂРёСЏ: `283c142` в†’ `7b57577` в†’ `ba6c97e`).
+- РЎР±РѕСЂРєР°: ESP-IDF **5.5.2** (`C:\Espressif\frameworks\esp-idf-v5.5.2`).
 
-<img src="docs/mcp-based-graph.jpg" alt="Control everything via MCP" width="320">
+---
 
-## Recent Updates
+## Р§С‚Рѕ РёР·РјРµРЅРёР»РѕСЃСЊ РїРѕ СЃСЂР°РІРЅРµРЅРёСЋ СЃ РїСЂРµРґС‹РґСѓС‰РµР№ РІРµСЂСЃРёРµР№ (2.2.6)
 
-- The mainline now targets ESP-IDF v6.0 or later, with v6.0.2 as the preferred stable SDK. The previous 157-variant baseline was validated on ESP-IDF v6.0.1; the current matrix contains 171 variants, of which 170 support IDF 6.0.x and the ESP32-S31 variant requires IDF 6.1 or later.
-- MQTT and BluFi cryptographic code has migrated to PSA Crypto. IDF 6 component splits and third-party dependency compatibility have also been addressed.
-- Audio pipeline concurrency, MQTT/UDP packet validation, and release-matrix selection have been hardened.
-- ESP-IDF v5.5 is retained only for documented legacy boards. ESP32-P4 Rev1 and Rev3 are both supported on IDF 6 with ESP-SR 2.4.7; see the [ESP-IDF 6.0 Migration Guide](docs/esp-idf-6-migration.md) for full compatibility and board-validation details.
+- РџРѕРґС‚СЏРЅСѓС‚С‹ РІСЃРµ РёР·РјРµРЅРµРЅРёСЏ РѕС„РёС†РёР°Р»СЊРЅРѕРіРѕ СЂРµРїРѕР·РёС‚РѕСЂРёСЏ РґРѕ **v2.4.2**: РЅРѕРІС‹Р№ Р°СѓРґРёРѕ-РґРІРёР¶РѕРє
+  (`AfeAudioEngine`), MQTT/UDP РїСЂРѕС‚РѕРєРѕР», РєСЌС€ wake word, РїСЂР°РІРєРё OTA, РґРёСЃРїР»РµСЏ Рё С‚.Рґ.
+- РќР°С€Рё РґРѕСЂР°Р±РѕС‚РєРё РїРµСЂРµРЅРµСЃРµРЅС‹ РЅР° РЅРѕРІСѓСЋ Р±Р°Р·Сѓ:
+  - РіР»Р°Р·Р° СЃ Р°РЅРёРјР°С†РёСЏРјРё РІРјРµСЃС‚Рѕ СЌРјРѕРґР·Рё;
+  - wake word **В«JarvisВ»**;
+  - СѓСЃРёР»РµРЅРёРµ РјРёРєСЂРѕС„РѕРЅР° + Р»РёРјРёС‚РµСЂ;
+  - РѕС‚РєР»СЋС‡С‘РЅ РєРѕРЅС‚СЂРѕР»СЊ РђРљР‘;
+  - СѓРІРµР»РёС‡РµРЅС‹ Р±СѓС„РµСЂС‹ Р°СѓРґРёРѕ/Wi-Fi.
 
-### Features Implemented
+---
 
-- Wi-Fi, wired Ethernet, USB RNDIS, and ML307/EC801E or NT26 Cat.1 4G networking; supported boards can switch between Wi-Fi and 4G
-- Offline voice wake-up with [ESP-SR](https://github.com/espressif/esp-sr), including customizable wake words
-- Two communication transports: [WebSocket](docs/websocket.md) and [MQTT + UDP](docs/mqtt-udp.md)
-- Opus audio streaming with conventional streaming ASR + LLM + TTS pipelines and Realtime end-to-end voice models; AEC-capable hardware supports realtime full-duplex interaction
-- Speaker recognition, identifies the current speaker [3D Speaker](https://github.com/modelscope/3D-Speaker)
-- OLED / LCD displays with emoji and rich expression support, plus camera vision input on supported boards
-- Battery display and power management
-- 38 interface languages, with localized voice prompts where available and English fallback
-- ESP32, ESP32-C3, ESP32-C5, ESP32-C6, ESP32-S3, and ESP32-P4 chip platforms
-- Wi-Fi provisioning through hotspot or BluFi
-- Device-side MCP for device control (Speaker, LED, Servo, GPIO, etc.)
-- Cloud-side MCP to extend large model capabilities (smart home control, PC desktop operation, knowledge search, email, etc.)
-- Customizable wake words, fonts, emojis, and chat backgrounds with online web-based editing ([Custom Assets Generator](https://github.com/78/xiaozhi-assets-generator))
+## 1. Р“Р»Р°Р·Р° + Р°РЅРёРјР°С†РёРё
 
-## Hardware
+Р”РІР° РіР»Р°Р·Р° 36Г—36 (СЂР°РґРёСѓСЃ 7, Р·Р°Р·РѕСЂ 14) СЂРёСЃСѓСЋС‚СЃСЏ РІ A8-Р±СѓС„РµСЂ Рё РІС‹РІРѕРґСЏС‚СЃСЏ РєР°Рє `lv_image` СЃ С‡С‘СЂРЅС‹Рј
+recolor (LVGL 9.5 РїСЂРё `radius > 0` РЅР° СЌС‚РѕР№ РїР°РЅРµР»Рё РїРµСЂРµРїРѕР»РЅСЏРµС‚ СЃС‚РµРє Р·Р°РґР°С‡Рё LVGL вЂ” РїРѕСЌС‚РѕРјСѓ
+СЂР°СЃС‚РµСЂРёР·Р°С†РёСЏ СЃРІРѕСЏ). РЎС‚РµРє Р·Р°РґР°С‡Рё LVGL СѓРІРµР»РёС‡РµРЅ 6144 в†’ **12288**.
 
-### Breadboard DIY Practice
+РђРЅРёРјР°С†РёРё: РјРѕСЂРіР°РЅРёРµ (РѕРґРёРЅР°СЂРЅРѕРµ/РґРІРѕР№РЅРѕРµ), РІР·РіР»СЏРґ РІ СЃС‚РѕСЂРѕРЅС‹/РІРІРµСЂС…, РїР»Р°РІРЅР°СЏ СЃРјРµРЅР° РІРµРєР°,
+В«bounceВ» РґР»СЏ happy, РґСЂРѕР¶Р°РЅРёРµ РґР»СЏ angry, В«popВ» РґР»СЏ surprised, РјРµРґР»РµРЅРЅРѕРµ РѕРїСѓСЃРєР°РЅРёРµ РґР»СЏ sad,
+РѕС‡РµРЅСЊ РјРµРґР»РµРЅРЅРѕРµ Р·Р°РєСЂС‹С‚РёРµ РґР»СЏ sleepy, РІР·РіР»СЏРґ РІР±РѕРє-РІРІРµСЂС… РґР»СЏ thinking/confused.
+РџСЂРё СЃСѓР±С‚РёС‚СЂР°С… РіР»Р°Р·Р° СѓРјРµРЅСЊС€Р°СЋС‚СЃСЏ РІ Р»РµРІС‹Р№ СЃР»РѕС‚ 13Г—13, С‚РµРєСЃС‚ РїСЂРѕРєСЂСѓС‡РёРІР°РµС‚СЃСЏ СЃРїСЂР°РІР°.
 
-See the Feishu document tutorial:
+РЎРѕРѕС‚РІРµС‚СЃС‚РІРёРµ СЌРјРѕС†РёР№ вЂ” РІ `main/display/oled_eyes.cc` (С‚Р°Р±Р»РёС†Р° В«РІРµРєРѕВ»).
 
-👉 ["XiaoZhi AI Chatbot Encyclopedia"](https://ccnphfhqs21z.feishu.cn/wiki/F5krwD16viZoF0kKkvDcrZNYnhb?from=from_copylink)
+## 2. Wake word В«JarvisВ»
 
-Breadboard demo:
+- Р’ `sdkconfig.defaults.esp32s3` РІРєР»СЋС‡РµРЅР° РјРѕРґРµР»СЊ `CONFIG_SR_WN_WN9_JARVIS_TTS=y`.
+- РџРѕСЂРѕРі РґРµС‚РµРєС†РёРё СЃРЅРёР¶РµРЅ: `main/audio/engines/afe_audio_engine.cc` РІС‹Р·С‹РІР°РµС‚
+  `set_wakenet_threshold(afe, 0, 0.45f)` **РїРѕСЃР»Рµ** `enable_wakenet` (РµСЃР»Рё РІС‹Р·РІР°С‚СЊ РґРѕ РІРєР»СЋС‡РµРЅРёСЏ,
+  AFE РїРёС€РµС‚ В«WakeNet 0 is not initialized!В» Рё РґРµС‚РµРєС†РёСЏ Р»РѕРјР°РµС‚СЃСЏ вЂ” РїСЂРѕРІРµСЂРµРЅРѕ РЅР° Р¶РµР»РµР·Рµ).
+- Р РµР·СѓР»СЊС‚Р°С‚: В«JarvisВ»/В«Р”Р¶Р°СЂРІРёСЃВ» СЃСЂР°Р±Р°С‚С‹РІР°РµС‚ СЃ 1вЂ“2 РїРѕРїС‹С‚РѕРє; РєРЅРѕРїРєР° BOOT РѕСЃС‚Р°С‘С‚СЃСЏ Р·Р°РїР°СЃРЅС‹Рј РІР°СЂРёР°РЅС‚РѕРј.
+  Р•СЃР»Рё РЅР°С‡РЅСѓС‚СЃСЏ Р»РѕР¶РЅС‹Рµ СЃСЂР°Р±Р°С‚С‹РІР°РЅРёСЏ вЂ” РїРѕРґРЅСЏС‚СЊ РїРѕСЂРѕРі Рє `0.55вЂ¦0.63`.
 
-![Breadboard Demo](docs/v1/wiring2.jpg)
+## 3. РњРёРєСЂРѕС„РѕРЅ
 
-### Supports 138 Board Directories and 171 Release Variants (Partial List)
+- `MIC_INPUT_GAIN 2.0f` (+6 РґР‘) РІ `main/boards/nologo/xingzhi-cube-0.96oled-wifi/config.h`;
+- soft-knee Р»РёРјРёС‚РµСЂ РІ `no_audio_codec.cc` (РґРѕ 75 % С€РєР°Р»С‹ Р»РёРЅРµР№РЅРѕ, РІС‹С€Рµ вЂ” РїР»Р°РІРЅРѕРµ РѕРіСЂР°РЅРёС‡РµРЅРёРµ).
+- Р—РЅР°С‡РµРЅРёСЏ: 1.0 = 0 РґР‘, 2.0 = +6 РґР‘, 3.0 = +9.5 РґР‘, 4.0 = +12 РґР‘.
 
-- <a href="https://oshwhub.com/li-chuang-kai-fa-ban/li-chuang-shi-zhan-pai-esp32-s3-kai-fa-ban" target="_blank" title="LiChuang ESP32-S3 Development Board">LiChuang ESP32-S3 Development Board</a>
-- <a href="https://github.com/espressif/esp-box" target="_blank" title="Espressif ESP32-S3-BOX-3">Espressif ESP32-S3-BOX-3</a>
-- <a href="https://docs.m5stack.com/zh_CN/core/CoreS3" target="_blank" title="M5Stack CoreS3">M5Stack CoreS3</a>
-- <a href="https://docs.m5stack.com/en/atom/Atomic%20Echo%20Base" target="_blank" title="AtomS3R + Echo Base">M5Stack AtomS3R + Echo Base</a>
-- <a href="https://gf.bilibili.com/item/detail/1108782064" target="_blank" title="Magic Button 2.4">Magic Button 2.4</a>
-- <a href="https://www.waveshare.net/shop/ESP32-S3-Touch-AMOLED-1.8.htm" target="_blank" title="Waveshare ESP32-S3-Touch-AMOLED-1.8">Waveshare ESP32-S3-Touch-AMOLED-1.8</a>
-- <a href="https://github.com/Xinyuan-LilyGO/T-Circle-S3" target="_blank" title="LILYGO T-Circle-S3">LILYGO T-Circle-S3</a>
-- <a href="https://oshwhub.com/tenclass01/xmini_c3" target="_blank" title="XiaGe Mini C3">XiaGe Mini C3</a>
-- <a href="https://oshwhub.com/movecall/cuican-ai-pendant-lights-up-y" target="_blank" title="Movecall CuiCan ESP32S3">CuiCan AI Pendant</a>
-- <a href="https://github.com/WMnologo/xingzhi-ai" target="_blank" title="WMnologo-Xingzhi-1.54">WMnologo-Xingzhi-1.54TFT</a>
-- <a href="https://www.seeedstudio.com/SenseCAP-Watcher-W1-A-p-5979.html" target="_blank" title="SenseCAP Watcher">SenseCAP Watcher</a>
-- <a href="https://www.bilibili.com/video/BV1BHJtz6E2S/" target="_blank" title="ESP-HI Low Cost Robot Dog">ESP-HI Low Cost Robot Dog</a>
+## 4. Р‘СѓС„РµСЂС‹ РїСЂРѕС‚РёРІ Р·Р°РёРєР°РЅРёР№ Р·РІСѓРєР°
 
-<div style="display: flex; justify-content: space-between;">
-  <a href="docs/v1/lichuang-s3.jpg" target="_blank" title="LiChuang ESP32-S3 Development Board">
-    <img src="docs/v1/lichuang-s3.jpg" width="240" />
-  </a>
-  <a href="docs/v1/espbox3.jpg" target="_blank" title="Espressif ESP32-S3-BOX3">
-    <img src="docs/v1/espbox3.jpg" width="240" />
-  </a>
-  <a href="docs/v1/m5cores3.jpg" target="_blank" title="M5Stack CoreS3">
-    <img src="docs/v1/m5cores3.jpg" width="240" />
-  </a>
-  <a href="docs/v1/atoms3r.jpg" target="_blank" title="AtomS3R + Echo Base">
-    <img src="docs/v1/atoms3r.jpg" width="240" />
-  </a>
-  <a href="docs/v1/magiclick.jpg" target="_blank" title="Magic Button 2.4">
-    <img src="docs/v1/magiclick.jpg" width="240" />
-  </a>
-  <a href="docs/v1/waveshare.jpg" target="_blank" title="Waveshare ESP32-S3-Touch-AMOLED-1.8">
-    <img src="docs/v1/waveshare.jpg" width="240" />
-  </a>
-  <a href="docs/v1/lilygo-t-circle-s3.jpg" target="_blank" title="LILYGO T-Circle-S3">
-    <img src="docs/v1/lilygo-t-circle-s3.jpg" width="240" />
-  </a>
-  <a href="docs/v1/xmini-c3.jpg" target="_blank" title="XiaGe Mini C3">
-    <img src="docs/v1/xmini-c3.jpg" width="240" />
-  </a>
-  <a href="docs/v1/movecall-cuican-esp32s3.jpg" target="_blank" title="CuiCan">
-    <img src="docs/v1/movecall-cuican-esp32s3.jpg" width="240" />
-  </a>
-  <a href="docs/v1/wmnologo_xingzhi_1.54.jpg" target="_blank" title="WMnologo-Xingzhi-1.54">
-    <img src="docs/v1/wmnologo_xingzhi_1.54.jpg" width="240" />
-  </a>
-  <a href="docs/v1/sensecap_watcher.jpg" target="_blank" title="SenseCAP Watcher">
-    <img src="docs/v1/sensecap_watcher.jpg" width="240" />
-  </a>
-  <a href="docs/v1/esp-hi.jpg" target="_blank" title="ESP-HI Low Cost Robot Dog">
-    <img src="docs/v1/esp-hi.jpg" width="240" />
-  </a>
-</div>
+- Wi-Fi RX: static **8**, dynamic **12**, RX BA win **8** (Р±С‹Р»Рѕ 3/6/3);
+- `CONFIG_LWIP_UDP_RECVMBOX_SIZE=16` (Р±С‹Р»Рѕ 6);
+- РѕС‡РµСЂРµРґСЊ РІРѕСЃРїСЂРѕРёР·РІРµРґРµРЅРёСЏ **6 Г— 60 РјСЃ в‰€ 360 РјСЃ** (`MAX_PLAYBACK_TASKS_IN_QUEUE`);
+- Wi-Fi РїРµСЂРµРІРµРґС‘РЅ РІ СЂРµР¶РёРј Р±РµР· СЌРЅРµСЂРіРѕСЃР±РµСЂРµР¶РµРЅРёСЏ (РЅР° РїР»Р°С‚Рµ РЅРµС‚ РђРљР‘, Р·Р°С‚Рѕ РјРµРЅСЊС€Рµ Р·Р°РґРµСЂР¶РµРє Рё РїРѕС‚РµСЂСЊ).
+- РџРѕС‚РµСЂРё UDP-РїР°РєРµС‚РѕРІ РІСЃС‘ СЂР°РІРЅРѕ РІРѕР·РјРѕР¶РЅС‹ РїСЂРё РїСЂРѕСЃР°РґРєР°С… РёРЅС‚РµСЂРЅРµС‚Р° (РІ Р»РѕРіРµ `wrong sequence`) вЂ”
+  СЌС‚Рѕ СѓР¶Рµ СЃРµС‚СЊ/СЃРµСЂРІРµСЂ, Р±СѓС„РµСЂС‹ СЃРіР»Р°Р¶РёРІР°СЋС‚, РЅРѕ РЅРµ РІРѕСЃСЃС‚Р°РЅР°РІР»РёРІР°СЋС‚ РїРѕС‚РµСЂСЏРЅРЅС‹Рµ РєР°РґСЂС‹.
 
-## Software
+## 5. Р‘Р°С‚Р°СЂРµСЏ
 
-### Firmware Flashing
+`GetBatteryLevel()` РІРѕР·РІСЂР°С‰Р°РµС‚ В«Р·Р°СЂСЏР¶РµРЅ, 100 %В», deep-sleep РїРѕ РђРљР‘ РѕС‚РєР»СЋС‡С‘РЅ.
 
-For beginners, it is recommended to use the firmware that can be flashed without setting up a development environment.
+---
 
-The firmware connects to the official [xiaozhi.me](https://xiaozhi.me) server by default. Personal users can register an account to use the Qwen real-time model for free.
+## РР·РјРµРЅС‘РЅРЅС‹Рµ С„Р°Р№Р»С‹
 
-👉 [Beginner's Firmware Flashing Guide](https://ccnphfhqs21z.feishu.cn/wiki/Zpz4wXBtdimBrLk25WdcXzxcnNS)
+```
+main/display/oled_eyes.h / .cc              (РЅРѕРІС‹Рµ: СЂР°СЃС‚РµСЂРёР·Р°С†РёСЏ + Р°РЅРёРјР°С†РёРё)
+main/display/oled_display.h / .cc           (РіР»Р°Р·Р° РІ layout, СЃС‚РµРє LVGL 12288)
+main/CMakeLists.txt                          (oled_eyes.cc РІ СЃР±РѕСЂРєРµ)
+main/audio/codecs/no_audio_codec.cc         (gain + soft limiter)
+main/audio/engines/afe_audio_engine.cc/.h   (РїРѕСЂРѕРі WakeNet 0.45 РїРѕСЃР»Рµ enable)
+main/audio/audio_service.h                  (РѕС‡РµСЂРµРґСЊ 6 РєР°РґСЂРѕРІ)
+main/boards/nologo/xingzhi-cube-0.96oled-wifi/{config.h, xingzhi-...cc}
+sdkconfig.defaults.esp32s3                  (Jarvis, Wi-Fi Р±СѓС„РµСЂС‹)
+```
 
-### Development Environment
+РљРѕРїРёРё вЂ” РІ `changed/`.
 
-- Cursor or VSCode
-- Install the ESP-IDF plugin. [ESP-IDF v6.0.2](https://github.com/espressif/esp-idf/releases/tag/v6.0.2) is preferred; use a stable v6.0 or later release. ESP-IDF v5.5.2 is retained only for legacy board compatibility
-- Linux is better than Windows for faster compilation and fewer driver issues
-- This project uses Google C++ code style, please ensure compliance when submitting code
+---
 
-### Developer Documentation
+## РџСЂРѕС€РёРІРєР°
 
-- [ESP-IDF 6.0 Migration Guide](docs/esp-idf-6-migration.md) - SDK compatibility, component changes, legacy hardware support, and board validation status
-- [Custom Board Guide](docs/custom-board.md) - Learn how to create custom boards for XiaoZhi AI
-- [MCP Protocol IoT Control Usage](docs/mcp-usage.md) - Learn how to control IoT devices via MCP protocol
-- [MCP Protocol Interaction Flow](docs/mcp-protocol.md) - Device-side MCP protocol implementation
-- [MQTT + UDP Hybrid Communication Protocol Document](docs/mqtt-udp.md)
-- [A detailed WebSocket communication protocol document](docs/websocket.md)
+`firmware/merged-binary.bin` вЂ” РѕРґРёРЅ С„Р°Р№Р» (bootloader + С‚Р°Р±Р»РёС†Р° + ota_data + РїСЂРёР»РѕР¶РµРЅРёРµ + assets,
+Р°РґСЂРµСЃР° 0x0 / 0x8000 / 0xd000 / 0x20000 / 0x800000, flash 16 РњР‘).
 
-## Large Model Configuration
+```powershell
+python -m esptool --chip esp32s3 -p COM7 -b 460800 write_flash 0x0 merged-binary.bin
+```
 
-If you already have a XiaoZhi AI chatbot device and have connected to the official server, you can log in to the [xiaozhi.me](https://xiaozhi.me) console for configuration.
+РР»Рё РёР· РёСЃС…РѕРґРЅРёРєРѕРІ:
 
-👉 [Backend Operation Video Tutorial (Old Interface)](https://www.bilibili.com/video/BV1jUCUY2EKM/)
+```powershell
+$env:PATH="C:\Espressif\python_env\idf5.5_py3.11_env\Scripts;"+$env:PATH
+$env:IDF_PATH="C:\Espressif\frameworks\esp-idf-v5.5.2"
+. C:\Espressif\frameworks\esp-idf-v5.5.2\export.ps1
+cd C:\esp\xiaozhi-esp32
+idf.py -p COM7 flash monitor
+```
 
-## Related Open Source Projects
+---
 
-For server deployment on personal computers, refer to the following open-source projects:
+## РџСЂРѕРІРµСЂРµРЅРѕ РЅР° Р¶РµР»РµР·Рµ (COM7)
 
-- [xinnan-tech/xiaozhi-esp32-server](https://github.com/xinnan-tech/xiaozhi-esp32-server) Python server
-- [joey-zhou/xiaozhi-esp32-server-java](https://github.com/joey-zhou/xiaozhi-esp32-server-java) Java server
-- [AnimeAIChat/xiaozhi-server-go](https://github.com/AnimeAIChat/xiaozhi-server-go) Golang server
-- [hackers365/xiaozhi-esp32-server-golang](https://github.com/hackers365/xiaozhi-esp32-server-golang) Golang server
+- вњ… Р—Р°РіСЂСѓР·РєР° v2.4.2 Р±РµР· РїР°РЅРёРє, Wi-Fi `room_6`, Р°РєС‚РёРІР°С†РёСЏ РЅР° СЃРµСЂРІРµСЂРµ, `idle`.
+- вњ… Wake word В«JarvisВ» вЂ” СЃ 1вЂ“2 РїРѕРїС‹С‚РѕРє (РІ С‚РµСЃС‚РѕРІРѕР№ Р·Р°РїРёСЃРё 3 СЃСЂР°Р±Р°С‚С‹РІР°РЅРёСЏ Р·Р° 2 РјРёРЅСѓС‚С‹).
+- вњ… Р”РёР°Р»РѕРі: `idle в†’ connecting в†’ listening в†’ speaking в†’ listening в†’ idle`, РѕС‚РІРµС‚С‹ РіРѕР»РѕСЃРѕРј.
+- вњ… Р­РјРѕС†РёРё СЃ СЃРµСЂРІРµСЂР° (`happy`, `relaxed`, `confused`) РѕС‚РѕР±СЂР°Р¶Р°СЋС‚СЃСЏ.
+- вњ… РђРЅРёРјР°С†РёРё: РјРѕСЂРіР°РЅРёРµ, РІР·РіР»СЏРґ, СЃРјРµРЅР° СЌРјРѕС†РёР№ вЂ” РїРѕРґС‚РІРµСЂР¶РґРµРЅРѕ РІРёР·СѓР°Р»СЊРЅРѕ.
+- вњ… Р—РІСѓРє РїРѕСЃР»Рµ СѓРІРµР»РёС‡РµРЅРёСЏ Р±СѓС„РµСЂРѕРІ Рё РѕС‚РєР»СЋС‡РµРЅРёСЏ Wi-Fi power save вЂ” С‡РёСЃС‚С‹Р№ (РІ С‚РµСЃС‚Рµ 1 РїРѕС‚РµСЂСЏ
+  РїР°РєРµС‚Р° РЅР° 2 РјРёРЅСѓС‚С‹ РІРјРµСЃС‚Рѕ СЂРµРіСѓР»СЏСЂРЅС‹С…).
 
-Other client projects using the XiaoZhi communication protocol:
+## РћР±РЅРѕРІР»РµРЅРёРµ Рё СЂРµРїРѕР·РёС‚РѕСЂРёР№
 
-- [huangjunsen0406/py-xiaozhi](https://github.com/huangjunsen0406/py-xiaozhi) Python client
-- [TOM88812/xiaozhi-android-client](https://github.com/TOM88812/xiaozhi-android-client) Android client
-- [100askTeam/xiaozhi-linux](http://github.com/100askTeam/xiaozhi-linux) Linux client by 100ask
-- [78/xiaozhi-sf32](https://github.com/78/xiaozhi-sf32) Bluetooth chip firmware by Sichuan
-- [QuecPython/solution-xiaozhiAI](https://github.com/QuecPython/solution-xiaozhiAI) QuecPython firmware by Quectel
+- `C:\esp\xiaozhi-esp32` вЂ” git-СЂРµРїРѕР·РёС‚РѕСЂРёР№; `git log` РїРѕРєР°Р¶РµС‚ РёСЃС‚РѕСЂРёСЋ:
+  `283c142` (v2.2.6 + РіР»Р°Р·Р°/РјРёРєСЂРѕС„РѕРЅ) в†’ `7b57577` (Р°РЅРёРјР°С†РёРё, Jarvis) в†’ `ba6c97e` (Р°РїРіСЂРµР№Рґ РЅР° v2.4.2).
+- РћС‚РєР°С‚ Рє РїСЂРµРґС‹РґСѓС‰РµР№ РІРµСЂСЃРёРё: `git checkout 7b57577 -- .` РёР»Рё `git revert ba6c97e`.
+- **РЈРґР°Р»С‘РЅРЅС‹Р№ СЂРµРїРѕР·РёС‚РѕСЂРёР№ (GitHub) РЅРµ РЅР°СЃС‚СЂРѕРµРЅ** вЂ” РєРѕРјРјРёС‚ СЃРґРµР»Р°РЅ Р»РѕРєР°Р»СЊРЅРѕ. Р•СЃР»Рё РЅСѓР¶РµРЅ РїСѓС€,
+  РїСЂРёС€Р»РёС‚Рµ URL СЂРµРїРѕР·РёС‚РѕСЂРёСЏ (Рё С‚РѕРєРµРЅ/РґРѕСЃС‚СѓРї) вЂ” РґРѕР±Р°РІР»СЋ remote Рё Р·Р°РїСѓС€Сѓ.
 
-Custom Assets Tools:
+## РћРіСЂР°РЅРёС‡РµРЅРёСЏ
 
-- [78/xiaozhi-assets-generator](https://github.com/78/xiaozhi-assets-generator) Custom Assets Generator (Wake words, fonts, emojis, backgrounds)
+- v2.5.x/2.6.0 РѕС„РёС†РёР°Р»СЊРЅРѕ С‚СЂРµР±СѓСЋС‚ ESP-IDF в‰Ґ 6.0.1: РґР»СЏ РЅРёС… РЅСѓР¶РµРЅ Р°РїРіСЂРµР№Рґ SDK
+  (СЃРєР°С‡Р°С‚СЊ IDF 6.1, РїРµСЂРµСѓСЃС‚Р°РЅРѕРІРёС‚СЊ toolchain) Рё РїРѕРІС‚РѕСЂРЅС‹Р№ РїРµСЂРµРЅРѕСЃ РґРѕСЂР°Р±РѕС‚РѕРє.
+- В«РџРѕРёСЃРє Рё РІРѕСЃРїСЂРѕРёР·РІРµРґРµРЅРёРµ РїРµСЃРµРЅВ» вЂ” СЃРµСЂРІРµСЂРЅР°СЏ С„СѓРЅРєС†РёСЏ: РІ РїСЂРѕС€РёРІРєРµ РµСЃС‚СЊ С‚РѕР»СЊРєРѕ Opus-РґРµРєРѕРґРµСЂ РґР»СЏ
+  TTS, РЅРµС‚ MP3/AAC Рё HTTP-СЃС‚СЂРёРјРёРЅРіР°. РќСѓР¶РµРЅ РјСѓР·С‹РєР°Р»СЊРЅС‹Р№ РЅР°РІС‹Рє РЅР° СЃРµСЂРІРµСЂРµ Р»РёР±Рѕ РѕС‚РґРµР»СЊРЅР°СЏ Р·Р°РґР°С‡Р°
+  (HTTP-РєР»РёРµРЅС‚ + MP3-РґРµРєРѕРґРµСЂ + Р±СѓС„РµСЂРёР·Р°С†РёСЏ).
 
-## About the Project
+---
 
-This is an open-source ESP32 project, released under the MIT license, allowing anyone to use it for free, including for commercial purposes.
+## РћР±РЅРѕРІР»РµРЅРёРµ 3 РґРµРєР°Р±СЂСЏ: Home Assistant + РёРЅС‚РµСЂРЅРµС‚-СЂР°РґРёРѕ
 
-We hope this project helps everyone understand AI hardware development and apply rapidly evolving large language models to real hardware devices.
+### Home Assistant (192.168.0.52, HA 2026.11.3)
 
-If you have any ideas or suggestions, please feel free to raise Issues or join our [Discord](https://discord.gg/C759fGMBcZ) or QQ group: 1095994019
+- РЈСЃС‚Р°РЅРѕРІР»РµРЅС‹ РѕС„РёС†РёР°Р»СЊРЅР°СЏ РёРЅС‚РµРіСЂР°С†РёСЏ **MCP Server** Рё HACS-РєРѕРјРїРѕРЅРµРЅС‚ **xiaozhi_mcp**
+  (РјРѕСЃС‚ ESP32 в†” РѕР±Р»Р°РєРѕ xiaozhi в†” xiaozhi_mcp в†” HA MCP Server).
+- РЎСѓС‰РЅРѕСЃС‚СЊ sensor.xiaozhi_mcp_status = **Connected**, РѕС€РёР±РѕРє 0.
+- Р”Р»СЏ Assist РѕС‚РѕР±СЂР°РЅС‹ РєР»СЋС‡РµРІС‹Рµ СЃСѓС‰РЅРѕСЃС‚Рё (СЃРІРµС‚, РєР»РёРјР°С‚, СЃС†РµРЅС‹, РґР°С‚С‡РёРєРё РІРѕР·РґСѓС…Р°/С‚РµРјРїРµСЂР°С‚СѓСЂС‹,
+  РїРµСЂРµРєР»СЋС‡Р°С‚РµР»Рё); В«РјСѓСЃРѕСЂРЅС‹РµВ» СЃРµРЅСЃРѕСЂС‹ С‚РµР»РµС„РѕРЅРѕРІ СѓР±СЂР°РЅС‹, С‡С‚РѕР±С‹ РЅРµ СЂР°Р·РґСѓРІР°С‚СЊ РєРѕРЅС‚РµРєСЃС‚ LLM.
+- РџСЂРѕРІРµСЂРµРЅРѕ РіРѕР»РѕСЃРѕРј: РІРєР»СЋС‡РµРЅРёРµ СЃРІРµС‚Р°, С‡С‚РµРЅРёРµ РґР°С‚С‡РёРєРѕРІ, СЃС†РµРЅР°СЂРёРё/РєР»РёРјР°С‚ вЂ” СЂР°Р±РѕС‚Р°СЋС‚.
 
-## Star History
+### РРЅС‚РµСЂРЅРµС‚-СЂР°РґРёРѕ (РёРіСЂР°РµС‚ СЃР°Рј Р”Р¶Р°СЂРІРёСЃ)
 
-<a href="https://star-history.com/#78/xiaozhi-esp32&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=78/xiaozhi-esp32&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=78/xiaozhi-esp32&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=78/xiaozhi-esp32&type=Date" />
- </picture>
-</a>
+- РќР° HA-С…РѕСЃС‚Рµ РїРѕРґРЅСЏС‚С‹ systemd-СЃРµСЂРІРёСЃС‹ xiaozhi-radio-nashe (РїРѕСЂС‚ 8088) Рё
+  xiaozhi-radio-rock (8089): ffmpeg С‚СЏРЅРµС‚ MP3-РїРѕС‚РѕРє Рё РѕС‚РґР°С‘С‚ **OGG/Opus** (48 РєР“С†, РјРѕРЅРѕ, 60 РјСЃ).
+- Р’ РїСЂРѕС€РёРІРєРµ РґРѕР±Р°РІР»РµРЅ main/audio/radio_player.cc: HTTP-СЃС‚СЂРёРј в†’ OggDemuxer в†’ РѕС‡РµСЂРµРґСЊ
+  РґРµРєРѕРґРёСЂРѕРІР°РЅРёСЏ AudioService (СЂРµСЃРµРјРїР»РёРЅРі Рё РґРёРЅР°РјРёРє вЂ” С€С‚Р°С‚РЅС‹Рµ).
+- MCP-РёРЅСЃС‚СЂСѓРјРµРЅС‚С‹: self.audio.play_radio (station: В«РќР°С€Рµ Р Р°РґРёРѕВ» / В«Р СѓСЃСЃРєРёР№ Р РѕРєВ») Рё
+  self.audio.stop_radio. Р Р°РґРёРѕ РѕСЃС‚Р°РЅР°РІР»РёРІР°РµС‚СЃСЏ РїРѕ СЃР»РѕРІСѓ РїСЂРѕР±СѓР¶РґРµРЅРёСЏ Рё РїРѕ РєРЅРѕРїРєРµ, TTS
+  РІС‹СЂРµР·Р°РµС‚СЃСЏ РїСЂРё СЃС‚Р°СЂС‚Рµ РїРѕС‚РѕРєР°.
+- РџСЂРѕРІРµСЂРµРЅРѕ: РёРіСЂР°РµС‚ Р±РµР· РїРµСЂРµР·Р°РіСЂСѓР·РѕРє Рё Р±РµР· РЅР°Р»РѕР¶РµРЅРёСЏ РіРѕР»РѕСЃР° Р°СЃСЃРёСЃС‚РµРЅС‚Р°.
+
+### РџСЂРѕР±СѓР¶РґРµРЅРёРµ Рё С‚Р°Р№РјРёРЅРіРё
+
+- РџРѕСЂРѕРі WakeNet **0.45**, РІРєР»СЋС‡С‘РЅ **AFE AGC**, СѓСЃРёР»РµРЅРёРµ РјРёРєСЂРѕС„РѕРЅР° **2.5** (+8 РґР‘).
+- РњРёРєСЂРѕС„РѕРЅ Р±РѕР»СЊС€Рµ РЅРµ В«Р·Р°СЃС‹РїР°РµС‚В» РїСЂРё РІРєР»СЋС‡С‘РЅРЅРѕРј РґРµС‚РµРєС‚РѕСЂРµ (С„РёРєСЃ РІ udio_service.cc).
+- РђРІС‚Рѕ-РѕСЃС‚Р°РЅРѕРІРєР° РїСЂРѕСЃР»СѓС€РёРІР°РЅРёСЏ РїРѕСЃР»Рµ **40 СЃ** С‚РёС€РёРЅС‹ (kListeningSilenceTimeoutSec РІ
+  main/application.h).
+- Р‘СѓС„РµСЂ РІРѕСЃРїСЂРѕРёР·РІРµРґРµРЅРёСЏ СѓРјРµРЅСЊС€РµРЅ РґРѕ ~180 РјСЃ (3 РєР°РґСЂР°) вЂ” РѕС‚РІРµС‚С‹ Р±С‹СЃС‚СЂРµРµ.
+
+### РљРѕРјРјРёС‚С‹
+
+283c142 (v2.2.6) в†’ 7b57577 (Р°РЅРёРјР°С†РёРё, Jarvis) в†’ a6c97e (v2.4.2) в†’ 11d54a9 (HA + СЂР°РґРёРѕ + С‚Р°Р№РјРёРЅРіРё).
+
+---
+
+## РЎРѕСЃС‚РѕСЏРЅРёРµ РЅР° 3 РґРµРєР°Р±СЂСЏ (РїРµСЂРµРґР°С‡Р°)
+
+- РџСЂРѕС€РёРІРєР°: v2.4.2 + РіР»Р°Р·Р°/Р°РЅРёРјР°С†РёРё + Jarvis + СЂР°РґРёРѕ + AGC/gain 2.5 + С‚Р°Р№РјР°СѓС‚ С‚РёС€РёРЅС‹ 20 СЃ.
+  РљРѕРјРјРёС‚С‹: `283c142` в†’ `7b57577` в†’ `ba6c97e` в†’ `11d54a9` в†’ `2d6d5a7`.
+- Home Assistant (192.168.0.52): СѓСЃС‚Р°РЅРѕРІР»РµРЅС‹ MCP Server Рё xiaozhi_mcp (Connected); СЃРІРµС‚/РґР°С‚С‡РёРєРё/РєР»РёРјР°С‚
+  РїСЂРѕРІРµСЂРµРЅС‹ РіРѕР»РѕСЃРѕРј; СЃСѓС‰РЅРѕСЃС‚Рё РґР»СЏ Assist РѕС‚РѕР±СЂР°РЅС‹ РІСЂСѓС‡РЅСѓСЋ (`homeassistant.exposed_entities`).
+- HA-РёРјРµРЅР°: Р»СЋСЃС‚СЂР° РІ СЃРїР°Р»СЊРЅРµ РїРµСЂРµРёРјРµРЅРѕРІР°РЅР° РІ **В«РЎРІРµС‚ РІ СЃРїР°Р»СЊРЅРµВ»** (+Р°Р»РёР°СЃС‹) вЂ” РїСЂРѕРІРµСЂРµРЅРѕ, СЂР°Р±РѕС‚Р°РµС‚.
+- РЎС†РµРЅС‹ Tuya: `scene.vkliuchit_svet_v_zale` в†’ **В«РЎРІРµС‚ РІ Р·Р°Р»РµВ»**, `scene.ventiliator` в†’
+  **В«Р’РµРЅС‚РёР»СЏС‚РѕСЂ РІ Р·Р°Р»РµВ»** (РєРѕРјРЅР°С‚Р° Р—Р°Р», Р°Р»РёР°СЃС‹, РѕС‚РѕР±СЂР°Р¶РµРЅС‹ РІ Assist). Р“РѕР»РѕСЃРѕРј РµС‰С‘ РЅРµ РїСЂРѕРІРµСЂСЏР»РёСЃСЊ:
+  РµСЃР»Рё Р°СЃСЃРёСЃС‚РµРЅС‚ РЅРµ Р°РєС‚РёРІРёСЂСѓРµС‚ scene-СЃСѓС‰РЅРѕСЃС‚Рё, СЃР»РµРґСѓСЋС‰РёР№ С€Р°Рі вЂ” СЃРєСЂРёРїС‚С‹ HA, РєРѕС‚РѕСЂС‹Рµ РІС‹Р·С‹РІР°СЋС‚
+  `scene.turn_on` (С„Р°Р№Р» `scripts.yaml`) Рё РѕС‚РѕР±СЂР°Р·РёС‚СЊ РёС… РІРјРµСЃС‚Рѕ СЃС†РµРЅ.
+- Р Р°РґРёРѕ: systemd `xiaozhi-radio-nashe` (8088) Рё `xiaozhi-radio-rock` (8089) РЅР° HA-С…РѕСЃС‚Рµ;
+  OGG/Opus; РїСЂРѕРІРµСЂРµРЅРѕ.
+- Р“Р»СѓС…РѕС‚Р° РїРѕСЃР»Рµ РїСЂРѕСЃС‚РѕСЏ: С„РёРєСЃ РІ `audio_service.cc` (РЅРµ РІС‹РєР»СЋС‡Р°С‚СЊ РјРёРєСЂРѕС„РѕРЅ РїСЂРё Р°РєС‚РёРІРЅРѕРј РґРµС‚РµРєС‚РѕСЂРµ);
+  С‡СѓРІСЃС‚РІРёС‚РµР»СЊРЅРѕСЃС‚СЊ РїРѕРґРЅСЏС‚Р° AGC + gain 2.5, РїРѕСЂРѕРі 0.45 вЂ” РЅСѓР¶РЅР° С„РёРЅР°Р»СЊРЅР°СЏ РїСЂРѕРІРµСЂРєР° РїРѕР»СЊР·РѕРІР°С‚РµР»РµРј.
+
