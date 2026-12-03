@@ -147,7 +147,7 @@ private:
     bool play_popup_on_listening_ = false;  // Flag to play popup sound after state changes to listening
     bool pending_listening_start_ = false;  // Waiting for playback to drain before starting listening (auto mode)
     int clock_ticks_ = 0;
-    static constexpr int kListeningSilenceTimeoutSec = 40;
+    static constexpr int kListeningSilenceTimeoutSec = 20;
     int listening_silence_ticks_ = 0;
     TaskHandle_t activation_task_handle_ = nullptr;
 
@@ -198,4 +198,5 @@ private:
 };
 
 #endif // _APPLICATION_H_
+
 
